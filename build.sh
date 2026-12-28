@@ -21,12 +21,22 @@ build() {
   TEXT="Alexander Kuznetsov Frontend developer CV"
   
   ENC_TEXT=$(echo "$TEXT" | jq -sRr @uri)
-  
-  rm -rf alexkuz.me/fonts
-  
-  npx webfont-dl "https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap&text=$ENC_TEXT" \
-  	--css-rel "fonts" \
-  	-o alexkuz.me/fonts/font.css
+
+  FONT_URL="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap&text=$ENC_TEXT"
+
+  if [ ! -s alexkuz.me/fonts/font.css ] || [ "$(cat ".font_url" 2>/dev/null)" != "$FONT_URL" ]; then
+    rm -rf alexkuz.me/fonts.tmp
+
+    mkdir -p alexkuz.me/fonts.tmp && \
+    npx webfont-dl "$FONT_URL" \
+      --css-rel "fonts" \
+      -o alexkuz.me/fonts.tmp/font.css && \
+    rm -rf alexkuz.me/fonts && \
+    mv alexkuz.me/fonts.tmp alexkuz.me/fonts && \
+    echo "$FONT_URL" > .font_url
+  else
+    echo "Font already downloaded. Skipping."
+  fi
   
   npx html-inline-external --src src/index.html --dest alexkuz.me/index.html
   
