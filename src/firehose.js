@@ -1,14 +1,4 @@
-var ws = new WebSocket('wss://jetstream2.us-east.bsky.network/subscribe');
-
-ws.onopen = () => {
-  ws.send(JSON.stringify({
-    "type": "options_update",
-    "payload": {
-      "wantedCollections": ["app.bsky.feed.post"],
-      "maxMessageSizeBytes": 100
-    }
-  }));
-};
+var ws = new WebSocket('wss://jetstream.us-east.bsky.network/subscribe?wantedCollections=app.bsky.feed.post&maxMessageSizeBytes=500');
 
 var ignoredStrings = ["@", "bsky.social", "http", "test", "/"];
 var badWords = [
